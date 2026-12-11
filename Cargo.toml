@@ -10,6 +10,10 @@ keywords = ["autumn", "markdown", "streaming", "htmx", "plugin"]
 categories = ["web-programming"]
 exclude = [".github/", "docs/", "scripts/", "tests/js/", "CLAUDE.md", "clippy.toml"]
 
+[workspace]
+# The xtask crate is the task runner. It is not published.
+members = [".", "xtask"]
+
 [features]
 default = []
 

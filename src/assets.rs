@@ -6,9 +6,9 @@
 //! - `core.js`: pure helpers for `init.js`.
 //! - `markstream.css`: plugin styles (source fallback, states).
 //! - `vendor/`: markstream-vue, Vue (runtime build), the parser, the core
-//!   and floating-ui. `scripts/vendor.py` makes this tree.
+//!   and floating-ui. `cargo xtask vendor` makes this tree.
 //!
-//! `scripts/vendor.py` rewrites each bare import (`"vue"`) to a relative
+//! `cargo xtask vendor` rewrites each bare import (`"vue"`) to a relative
 //! path. The browser then resolves each import with no import map. An
 //! import map is an inline script, and the default Autumn CSP blocks it.
 //!

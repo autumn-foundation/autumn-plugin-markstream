@@ -84,7 +84,7 @@ Use no npm, no bundler and no inline script.
 
 - Vendor markstream-vue 2.0.16, Vue 3.5.43 runtime ESM,
   stream-markdown-parser 1.2.18, markstream-core 2.0.16 and
-  floating-ui 1.8.0 (`scripts/vendor.py`).
+  floating-ui 1.8.0 (`cargo xtask vendor`).
 - Rewrite bare specifiers to relative paths. Do not use an import map
   (ADR 0001).
 - Leave optional peers (`katex`, `mermaid`, `stream-diffs`,
@@ -134,7 +134,7 @@ Use no npm, no bundler and no inline script.
 
 | Slice | Red test | Green code |
 |---|---|---|
-| Assets | bundle list, pins, graph, no bare imports, no eval | `assets.rs`, `vendor.py` |
+| Assets | bundle list, pins, graph, no bare imports, no eval | `assets.rs`, `xtask/src/repo/vendor.rs` |
 | Plugin | routes, cache, 404, conformance | `plugin.rs` |
 | Head tags | module script, preloads, SRI | `script.rs` |
 | Builder | attributes, escape, defaults, lockstep with JS | `markstream.rs` |

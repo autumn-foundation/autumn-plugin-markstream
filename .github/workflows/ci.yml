@@ -9,6 +9,8 @@ env:
   CARGO_TERM_COLOR: always
   RUSTFLAGS: -D warnings
 
+# Each step runs one `cargo xtask` task. `cargo xtask list` shows the
+# commands, and `cargo xtask ci` runs the same gates locally.
 jobs:
   rust:
     name: fmt, clippy, test, coverage
@@ -16,58 +18,60 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       # The toolchain comes from rust-toolchain.toml (pinned).
-      - run: rustup show active-toolchain
       - uses: Swatinem/rust-cache@v2
-      - run: cargo fmt --check
-      - run: cargo clippy --all-targets -- -D warnings
-      - run: cargo test
+      - run: cargo xtask fmt
+      - run: cargo xtask clippy
+      - name: The xtask crate and the CI guards
+        run: cargo xtask self-check
+      - run: cargo xtask test
       - uses: taiki-e/install-action@cargo-llvm-cov
-      - run: cargo llvm-cov --lib --ignore-filename-regex 'test_support' --fail-under-lines 85
+      - run: cargo xtask coverage
 
   msrv:
     name: MSRV (1.97)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: rustup toolchain install 1.97 --profile minimal
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.97.0"
       - uses: Swatinem/rust-cache@v2
-      - run: cargo +1.97 check --all-targets --locked
+      - run: cargo xtask msrv
 
   js:
     name: init module tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.97.0"
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test tests/js/*.test.mjs
+      - run: cargo xtask js
 
   e2e:
     name: browser test
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.97.0"
       - uses: Swatinem/rust-cache@v2
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install --no-save playwright@1.56.1
-      - run: npx playwright install --with-deps chromium
-      - run: cargo build --example markstream_demo
-      - run: node tests/e2e/demo.e2e.mjs
-      - run: node tests/e2e/demo.e2e.mjs
-        env:
-          CSP_NONCE: "1"
+      - run: cargo xtask e2e-setup
+      - run: cargo xtask e2e
 
   vendor:
     name: vendored files match upstream
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python3 -m unittest scripts/test_vendor.py
-      - run: python3 scripts/vendor.py
-      - name: No changed or new files
-        run: |
-          git status --porcelain -- assets src/vendored.rs
-          test -z "$(git status --porcelain -- assets src/vendored.rs)"
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.97.0"
+      - run: cargo xtask vendor-check
