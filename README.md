@@ -194,7 +194,7 @@ stream and htmx swaps.
 
 ## How it works
 
-- `scripts/vendor.py` downloads the pinned npm tarballs and checks each
+- `cargo xtask vendor` downloads the pinned npm tarballs and checks each
   one against the registry sha512. It rewrites each bare import (`"vue"`)
   to a relative path. It writes
   `assets/manifest.json` and `src/vendored.rs`.
@@ -206,18 +206,18 @@ stream and htmx swaps.
   resolve to the plain URLs.
 - Decisions: [`docs/adr/`](docs/adr/). Plan: [`docs/planning/`](docs/planning/).
 
-To update markstream, change the versions in `scripts/vendor.py`. Then run
-`python3 scripts/vendor.py` and `cargo test`.
+To update markstream, change the versions in `xtask/src/repo/vendor.rs`. Then run
+`cargo xtask vendor` and `cargo test`.
 
 ## Tests
 
 ```sh
-cargo test                                  # Rust unit tests and doctests
-node --test tests/js/*.test.mjs             # init module logic
-python3 -m unittest scripts/test_vendor.py  # vendoring script
-cargo build --example markstream_demo
-node tests/e2e/demo.e2e.mjs                 # headless Chromium
-CSP_NONCE=1 node tests/e2e/demo.e2e.mjs     # same, CSP nonce mode
+cargo xtask test          # Rust unit tests and doctests
+cargo xtask js            # init module logic
+cargo xtask self-check    # vendoring code and CI guards
+cargo xtask e2e-setup     # Playwright and Chromium, one time
+cargo xtask e2e           # headless Chromium, without and with a CSP nonce
+cargo xtask ci            # each CI gate, in order
 ```
 
 ## Limits

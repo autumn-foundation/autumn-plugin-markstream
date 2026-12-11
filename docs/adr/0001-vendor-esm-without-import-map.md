@@ -17,7 +17,7 @@
 
 ## Decision
 
-- `scripts/vendor.py` downloads pinned files. It walks the module graph
+- `cargo xtask vendor` downloads pinned files. It walks the module graph
   from `markstream-vue/dist/index.js`, so each lazy chunk is in the bundle.
 - The script rewrites each bare import to a relative path. Optional peers
   (`katex`, `mermaid`, `stream-diffs`, `@terrastruct/d2`) stay bare.
@@ -31,7 +31,7 @@
 
 ```mermaid
 flowchart LR
-    CDN["jsDelivr (pinned)"] --> V["scripts/vendor.py<br/>graph walk + rewrite"]
+    CDN["jsDelivr (pinned)"] --> V["cargo xtask vendor<br/>graph walk + rewrite"]
     V --> A["assets/vendor/**"]
     V --> M["assets/manifest.json"]
     V --> R["src/vendored.rs"]
