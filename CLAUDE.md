@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Autumn plugin for markstream (streaming Markdown). Rust crate, Autumn 0.11.
+Autumn plugin for markstream (streaming Markdown). Rust crate, Autumn 0.12.
 
 ## Layout
 
